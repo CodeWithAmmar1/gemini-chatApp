@@ -12,5 +12,14 @@ Future<void> main() async {
   // ✅ Initialize Gemini with the key from .env
   Gemini.init(apiKey: dotenv.env['GEMINI_API_KEY'] ?? '');
 
-  runApp(ChatPage());
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(home: ChatPage());
+  }
 }
