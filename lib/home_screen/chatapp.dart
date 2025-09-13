@@ -1,4 +1,7 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_gemini/flutter_gemini.dart';
 
 class ChatPage extends StatefulWidget {
@@ -13,6 +16,8 @@ class _ChatPageState extends State<ChatPage> {
   final List<Map<String, String>> _messages = [];
 
   void _sendMessage() {
+    log('Loaded key: ${dotenv.env['GEMINI_API_KEY']}');
+
     final userMessage = _controller.text.trim();
     if (userMessage.isEmpty) return;
 

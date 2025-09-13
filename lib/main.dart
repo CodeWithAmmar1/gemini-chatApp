@@ -8,7 +8,7 @@ Future<void> main() async {
 
   await dotenv.load(fileName: ".env");
 
-  Gemini.init(apiKey: dotenv.env['apiKey'] ?? '');
+  Gemini.init(apiKey: dotenv.env['GEMINI_API_KEY'] ?? '');
 
   runApp(const MyApp());
 }
