@@ -31,7 +31,7 @@ class ChatPage extends StatefulWidget {
 
 class _ChatPageState extends State<ChatPage> {
   final TextEditingController _controller = TextEditingController();
-  final List<Map<String, String>> _messages = []; // {role: user/bot, text: msg}
+  final List<Map<String, String>> _messages = [];
 
   void _sendMessage() {
     final userMessage = _controller.text.trim();
@@ -39,10 +39,7 @@ class _ChatPageState extends State<ChatPage> {
 
     setState(() {
       _messages.add({"role": "user", "text": userMessage});
-      _messages.add({
-        "role": "bot",
-        "text": "",
-      }); // placeholder for streaming reply
+      _messages.add({"role": "bot", "text": ""});
     });
 
     _controller.clear();
@@ -52,7 +49,6 @@ class _ChatPageState extends State<ChatPage> {
         .listen(
           (value) {
             setState(() {
-              // Update the last bot message continuously as chunks arrive
               _messages[_messages.length - 1]["text"] = value?.output ?? "";
             });
           },
