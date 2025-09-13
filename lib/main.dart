@@ -6,10 +6,8 @@ import 'package:gemini_app/home_screen/chatapp.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ✅ Load environment variables
   await dotenv.load(fileName: ".env");
 
-  // ✅ Initialize Gemini with the key from .env
   Gemini.init(apiKey: dotenv.env['apiKey'] ?? '');
 
   runApp(const MyApp());
