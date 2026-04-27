@@ -15,34 +15,37 @@ class _ChatPageState extends State<ChatPage> {
   final TextEditingController _controller = TextEditingController();
   final List<Map<String, String>> _messages = [];
 
-  void _sendMessage() {
-    log('Loaded key: ${dotenv.env['GEMINI_API_KEY']}');
+ void _sendMessage() {
+  final userMessage = _controller.text.trim();
+  if (userMessage.isEmpty) return;
 
-    final userMessage = _controller.text.trim();
-    if (userMessage.isEmpty) return;
+  setState(() {
+    _messages.add({"role": "user", "text": userMessage});
+    _messages.add({"role": "bot", "text": ""}); // placeholder for bot reply
+  });
 
-    setState(() {
-      _messages.add({"role": "user", "text": userMessage});
-      _messages.add({"role": "bot", "text": ""});
-    });
+  _controller.clear();
 
-    _controller.clear();
-
-    Gemini.instance
-        .promptStream(parts: [Part.text(userMessage)])
-        .listen(
-          (value) {
+  Gemini.instance
+      .promptStream(parts: [Part.text(userMessage)])
+      .listen(
+        (value) {
+          final chunk = value?.output ?? '';
+          if (chunk.isNotEmpty) {
             setState(() {
-              _messages[_messages.length - 1]["text"] = value?.output ?? "";
+              final currentText =
+                  _messages.last["text"] ?? ""; // safe default
+              _messages.last["text"] = currentText + chunk;
             });
-          },
-          onError: (e) {
-            setState(() {
-              _messages[_messages.length - 1]["text"] = "Error: $e";
-            });
-          },
-        );
-  }
+          }
+        },
+        onError: (e) {
+          setState(() {
+            _messages.last["text"] = "Error: $e";
+          });
+        },
+      );
+}
 
   @override
   Widget build(BuildContext context) {
