@@ -1,5 +1,4 @@
 import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_gemini/flutter_gemini.dart';
@@ -15,37 +14,37 @@ class _ChatPageState extends State<ChatPage> {
   final TextEditingController _controller = TextEditingController();
   final List<Map<String, String>> _messages = [];
 
- void _sendMessage() {
-  final userMessage = _controller.text.trim();
-  if (userMessage.isEmpty) return;
+  void _sendMessage() {
+    final userMessage = _controller.text.trim();
+    if (userMessage.isEmpty) return;
 
-  setState(() {
-    _messages.add({"role": "user", "text": userMessage});
-    _messages.add({"role": "bot", "text": ""}); // placeholder for bot reply
-  });
+    setState(() {
+      _messages.add({"role": "user", "text": userMessage});
+      _messages.add({"role": "bot", "text": ""}); // placeholder for bot reply
+    });
 
-  _controller.clear();
+    _controller.clear();
 
-  Gemini.instance
-      .promptStream(parts: [Part.text(userMessage)])
-      .listen(
-        (value) {
-          final chunk = value?.output ?? '';
-          if (chunk.isNotEmpty) {
+    Gemini.instance
+        .promptStream(parts: [Part.text(userMessage)])
+        .listen(
+          (value) {
+            final chunk = value?.output ?? '';
+            if (chunk.isNotEmpty) {
+              setState(() {
+                final currentText =
+                    _messages.last["text"] ?? ""; // safe default
+                _messages.last["text"] = currentText + chunk;
+              });
+            }
+          },
+          onError: (e) {
             setState(() {
-              final currentText =
-                  _messages.last["text"] ?? ""; // safe default
-              _messages.last["text"] = currentText + chunk;
+              _messages.last["text"] = "Error: $e";
             });
-          }
-        },
-        onError: (e) {
-          setState(() {
-            _messages.last["text"] = "Error: $e";
-          });
-        },
-      );
-}
+          },
+        );
+  }
 
   @override
   Widget build(BuildContext context) {
